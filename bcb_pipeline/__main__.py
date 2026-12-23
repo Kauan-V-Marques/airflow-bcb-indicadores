@@ -22,7 +22,11 @@ def main() -> None:
         print(f"{name}: {warehouse.load(con, name, client.fetch(code, args.start, args.end))} rows")
     warehouse.check(con)
     print(f"monthly_indicators: {warehouse.build_mart(con)} months\n")
-    con.sql("SELECT * FROM monthly_indicators ORDER BY month DESC LIMIT 6").show()
+    result = con.execute("SELECT * FROM monthly_indicators ORDER BY month DESC LIMIT 6")
+    print(" ".join(f"{column[0]:>13}" for column in result.description))
+    for month, *values in result.fetchall():
+        cells = ("-" if value is None else f"{value:.2f}" for value in values)
+        print(f"{month!s:>13}", *(f"{cell:>13}" for cell in cells))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bcb-pipeline"
+version = "0.1.0"
+description = "Brazilian Central Bank indicators pipeline orchestrated with Airflow"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1", "requests>=2.32"]
+
+[project.optional-dependencies]
+airflow = ["apache-airflow>=3.0,<4"]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools]
+packages = ["bcb_pipeline"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

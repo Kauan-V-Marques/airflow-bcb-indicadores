@@ -60,7 +60,8 @@ def _get(session, code: int, start: date, end: date, retries: int, wait: float) 
                 response.raise_for_status()
                 return response.json()
             error: Exception = requests.HTTPError(f"HTTP {response.status_code}")
-        except (requests.ConnectionError, requests.Timeout) as exc:
+        # A 200 with a body that is not JSON (an HTML error page) is worth another try.
+        except (requests.ConnectionError, requests.Timeout, requests.JSONDecodeError) as exc:
             error = exc
         if attempt < retries:
             time.sleep(wait * 2**attempt)

@@ -56,6 +56,22 @@ def test_retries_server_errors_and_timeouts():
     assert len(session.calls) == 3
 
 
+def html_page():
+    response = requests.Response()
+    response.status_code, response._content = 200, b"<html>Service unavailable</html>"
+    return response
+
+
+def test_retries_a_success_status_without_json():
+    session = Session(html_page(), Response(200, [ROW]))
+    assert client.fetch(1, *DAY, session=session, wait=0) == [("2026-01-02", "5.4321")]
+
+
+def test_reports_the_series_when_json_never_comes():
+    with pytest.raises(RuntimeError, match="SGS series 1 failed after 2 attempts"):
+        client.fetch(1, *DAY, session=Session(html_page(), html_page()), retries=1, wait=0)
+
+
 def test_gives_up_after_the_last_retry():
     with pytest.raises(RuntimeError, match="after 2 attempts"):
         client.fetch(1, *DAY, session=Session(Response(500), Response(500)), retries=1, wait=0)
